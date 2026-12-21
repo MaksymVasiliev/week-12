@@ -147,6 +147,15 @@ describe("Нотатки", () => {
     page.submit("#note-form");
     expect(page.text(".error")).toBe("Введіть нотатку");
   });
+
+  it("нотатка з'являється в обраної картки, а не в першої", async (page) => {
+    await page.waitReady();
+    page.click(page.$$(".card")[1]);
+    page.type("#note-form [name=note]", "привіт");
+    page.submit("#note-form");
+    expect(page.text(page.$$(".card")[1].querySelector(".note"))).toBe("привіт");
+    expect(page.$$(".card")[0].querySelector(".note")).not.toExist();
+  });
 });
 
 // Приклад тесту з моком замість мережі (розкоментуйте і допишіть):

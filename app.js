@@ -147,7 +147,7 @@ function onSubmit(e) {
   if (e.target.id === "note-form") {
     const text = new FormData(e.target).get("note").trim();
     if (text === " ") { state.noteError = "Введіть нотатку"; render(); return; }
-    state.notes[state.characters[0].id] = text;
+    state.notes[state.selectedId] = text;
     state.noteError = null;
     save();
     render();
