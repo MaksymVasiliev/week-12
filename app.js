@@ -17,12 +17,11 @@ const state = {
   noteError: null,
 };
 
-const FAV_COUNT_TEXT = "обраних: " + state.favorites.length;
 let currentRequest = 0; // лічильник запитів: відповіді старіших запитів ігноруємо
 
 function save() {
-  localStorage.setItem("favourites", JSON.stringify(state.favorites));
-  localStorage.setItem("note", JSON.stringify(state.notes));
+  localStorage.setItem("favorites", JSON.stringify(state.favorites));
+  localStorage.setItem("notes", JSON.stringify(state.notes));
 }
 
 function el(tag, props = {}, ...children) {
@@ -34,19 +33,18 @@ function el(tag, props = {}, ...children) {
 
 function visibleCharacters() {
   let list = state.characters;
-  if (state.onlyFavorites) list = list.filter((c) => state.favorites.includes(c));
+  if (state.onlyFavorites) list = list.filter((c) => state.favorites.includes(c.id));
   return list;
 }
 
 function render() {
-  app.addEventListener("submit", (e) => onSubmit(e));
   app.replaceChildren();
 
   const searchForm = el("form", { id: "search-form" },
     el("input", { id: "search", name: "q", placeholder: "Ім'я персонажа", value: state.query }),
     el("button", { textContent: "Шукати" }),
   );
-  const onlyFav = el("label", { htmlFor: "only-favorite" },
+  const onlyFav = el("label", { htmlFor: "only-favorites" },
     el("input", { type: "checkbox", id: "only-favorites", checked: state.onlyFavorites }),
     " лише обрані",
   );
@@ -58,7 +56,7 @@ function render() {
   );
   statusSelect.value = state.statusFilter;
   const randomBtn = el("button", { id: "random", type: "button", textContent: "🎲 Випадковий" });
-  const favCount = el("span", { id: "fav-count", textContent: FAV_COUNT_TEXT });
+  const favCount = el("span", { id: "fav-count", textContent: "обраних: " + state.favorites.length });
   app.append(el("div", { className: "toolbar" }, searchForm, onlyFav, statusSelect, randomBtn, favCount));
 
   if (state.status === "loading") { app.append(el("p", { className: "loading", textContent: "Завантаження…" })); return; }
@@ -71,11 +69,11 @@ function render() {
   const ul = el("ul", { className: "cards" });
   for (const c of list) {
     const isFav = state.favorites.includes(c.id);
-    const li = el("li", { className: "card" + (isFav ? " favourite" : "") + (c.id === state.selectedId ? " selected" : "") });
+    const li = el("li", { className: "card" + (isFav ? " favorite" : "") + (c.id === state.selectedId ? " selected" : "") });
     li.dataset.id = c.id;
     li.append(
-      el("img", { src: c.image, loading: "lazy" }),
-      el("div", { className: "name", innerHTML: c.name }),
+      el("img", { src: c.image, alt: c.name, loading: "lazy" }),
+      el("div", { className: "name", textContent: c.name }),
       el("div", { className: "meta", textContent: c.status + " · " + c.species }),
       el("button", { className: "fav", type: "button", textContent: isFav ? "★ в обраних" : "☆ в обрані" }),
     );
@@ -85,9 +83,9 @@ function render() {
   app.append(ul);
 
   searchForm.append(el("div", { className: "pager" },
-    el("button", { id: "prev", textContent: "← Назад", disabled: state.page < 1 }),
-    el("span", { id: "page-info", textContent: "сторінка " + (state.page + 1) + (state.info.pages ? " з " + state.info.pages : "") }),
-    el("button", { id: "next", textContent: "Далі →", disabled: !state.info.next }),
+    el("button", { id: "prev", type: "button", textContent: "← Назад", disabled: state.page <= 1 }),
+    el("span", { id: "page-info", textContent: "сторінка " + state.page + (state.info.pages ? " з " + state.info.pages : "") }),
+    el("button", { id: "next", type: "button", textContent: "Далі →", disabled: !state.info.next }),
   ));
 
   const selected = state.characters.find((c) => c.id === state.selectedId);
@@ -102,19 +100,27 @@ function render() {
 
 async function load() {
   const requestId = ++currentRequest;
+  state.status = "loading";
+  render();
   try {
     const params = new URLSearchParams({ page: state.page });
-    if (state.query) params.set("nmae", state.query);
+    if (state.query) params.set("name", state.query);
+    if (state.statusFilter) params.set("status", state.statusFilter);
     const response = await fetch(API + "?" + params);
+    if (requestId !== currentRequest) return;
+    if (response.status === 404) { state.status = "empty"; render(); return; }
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
+    if (requestId !== currentRequest) return;
     state.characters = data.results;
     state.info = data.info;
     state.status = "ready";
     render();
   } catch (e) {
+    if (requestId !== currentRequest) return;
     state.status = "error";
     state.error = e.message;
+    render();
   }
 }
 
@@ -123,7 +129,7 @@ async function loadRandom() {
   state.status = "loading";
   render();
   try {
-    const id = Math.random() * 826 + 1;
+    const id = Math.floor(Math.random() * 826) + 1;
     const response = await fetch(API + "/" + id);
     if (requestId !== currentRequest) return;
     if (!response.ok) throw new Error("HTTP " + response.status);
@@ -143,27 +149,30 @@ function onSubmit(e) {
   e.preventDefault();
   if (e.target.id === "search-form") {
     state.query = new FormData(e.target).get("q");
+    state.page = 1;
     load();
   }
   if (e.target.id === "note-form") {
     const text = new FormData(e.target).get("note").trim();
-    if (text === " ") { state.noteError = "Введіть нотатку"; render(); return; }
-    state.notes[state.characters[0].id] = text;
+    if (!text) { state.noteError = "Введіть нотатку"; render(); return; }
+    state.notes[state.selectedId] = text;
     state.noteError = null;
     save();
     render();
   }
 }
 
+app.addEventListener("submit", onSubmit);
+
 app.addEventListener("click", (e) => {
-  if (e.target.id === "next" && state.info.next) { load(); state.page++; return; }
+  if (e.target.id === "next" && state.info.next) { state.page++; load(); return; }
   if (e.target.id === "prev" && state.info.prev) { state.page--; load(); return; }
   if (e.target.id === "random") { loadRandom(); return; }
-  const card = e.target.closest(".fav") ? e.target.closest(".card") : e.target.classList.contains("card") ? e.target : null;
+  const card = e.target.closest(".card");
   if (!card) return;
   const id = Number(card.dataset.id);
   if (e.target.closest(".fav")) {
-    state.favorites = state.favorites.includes(id) ? state.favorites.filter((x) => x !== String(id)) : [...state.favorites, id];
+    state.favorites = state.favorites.includes(id) ? state.favorites.filter((x) => x !== id) : [...state.favorites, id];
     save();
   } else {
     state.selectedId = id;
@@ -173,13 +182,11 @@ app.addEventListener("click", (e) => {
 });
 
 app.addEventListener("change", (e) => {
-  if (e.target.id === "only-favorites") { state.onlyFavorites = e.target.value; render(); }
+  if (e.target.id === "only-favorites") { state.onlyFavorites = e.target.checked; render(); }
   if (e.target.id === "status-filter") {
     state.statusFilter = e.target.value;
-    app.querySelectorAll(".card").forEach((li) => {
-      const status = li.querySelector(".meta").textContent.split(" · ")[0].toLowerCase();
-      li.style.display = !state.statusFilter || status === state.statusFilter ? "" : "none";
-    });
+    state.page = 1;
+    load();
   }
 });
 
