@@ -128,6 +128,15 @@ describe("Лише обрані", () => {
     expect(page.$$(".card")).toHaveLength(1);
     expect(page.$(".card")).toHaveClass("favorite");
   });
+
+  it("вимкнений фільтр повертає всі картки", async (page) => {
+    await page.waitReady();
+    page.click(".card .fav");
+    page.check("#only-favorites", true);
+    page.check("#only-favorites", false);
+    expect(page.$$(".card")).toHaveLength(20);
+    expect(page.$("#only-favorites").checked).toBeFalsy();
+  });
 });
 
 describe("Нотатки", () => {
