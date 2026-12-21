@@ -33,7 +33,7 @@ function el(tag, props = {}, ...children) {
 
 function visibleCharacters() {
   let list = state.characters;
-  if (state.onlyFavorites) list = list.filter((c) => state.favorites.includes(c));
+  if (state.onlyFavorites) list = list.filter((c) => state.favorites.includes(c.id));
   return list;
 }
 

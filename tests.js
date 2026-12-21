@@ -120,6 +120,16 @@ describe("Обрані", () => {
   });
 });
 
+describe("Лише обрані", () => {
+  it("увімкнений фільтр показує обрану картку", async (page) => {
+    await page.waitReady();
+    page.click(".card .fav");
+    page.check("#only-favorites", true);
+    expect(page.$$(".card")).toHaveLength(1);
+    expect(page.$(".card")).toHaveClass("favorite");
+  });
+});
+
 describe("Нотатки", () => {
   it("порожня нотатка → «Введіть нотатку»", async (page) => {
     await page.waitReady();
