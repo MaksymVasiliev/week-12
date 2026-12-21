@@ -147,6 +147,13 @@ describe("Вибір картки", () => {
     page.click(page.$$(".card img")[1]);
     expect(page.$$(".card")[1]).toHaveClass("selected");
   });
+
+  it("справжній клік мишею по імені не перехоплюється шаром зверху", async (page) => {
+    await page.waitReady();
+    page.$(".card .name").scrollIntoView({ block: "center" });
+    page.realClick(".card .name");
+    expect(page.$(".card")).toHaveClass("selected");
+  });
 });
 
 describe("Нотатки", () => {
