@@ -70,7 +70,7 @@ function render() {
   const ul = el("ul", { className: "cards" });
   for (const c of list) {
     const isFav = state.favorites.includes(c.id);
-    const li = el("li", { className: "card" + (isFav ? " favourite" : "") + (c.id === state.selectedId ? " selected" : "") });
+    const li = el("li", { className: "card" + (isFav ? " favorite" : "") + (c.id === state.selectedId ? " selected" : "") });
     li.dataset.id = c.id;
     li.append(
       el("img", { src: c.image, loading: "lazy" }),

@@ -97,6 +97,14 @@ describe("Обрані", () => {
     expect(page.$(".card")).not.toHaveClass("favorite");
   });
 
+  it("картка в обраних підсвічується", async (page) => {
+    await page.waitReady();
+    const plain = page.win.getComputedStyle(page.$(".card")).backgroundColor;
+    page.click(".card .fav");
+    expect(page.$(".card")).toHaveClass("favorite");
+    expect(page.win.getComputedStyle(page.$(".card")).backgroundColor).not.toBe(plain);
+  });
+
   it("обрані переживають перезавантаження", async (page) => {
     await page.waitReady();
     page.click(page.$(".card .fav"));
