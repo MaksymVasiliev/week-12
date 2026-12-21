@@ -20,7 +20,7 @@ const state = {
 let currentRequest = 0; // лічильник запитів: відповіді старіших запитів ігноруємо
 
 function save() {
-  localStorage.setItem("favourites", JSON.stringify(state.favorites));
+  localStorage.setItem("favorites", JSON.stringify(state.favorites));
   localStorage.setItem("note", JSON.stringify(state.notes));
 }
 
