@@ -111,6 +111,15 @@ describe("Порядок відповідей", () => {
 describe("Фільтр за статусом", () => {
   const shown = (page) => page.$$(".card").filter((c) => page.visible(c)).map((c) => page.text(c.querySelector(".meta")).split(" ")[0]);
 
+  it("шукає серед усіх персонажів і починає з першої сторінки", async (page) => {
+    await page.waitReady();
+    page.click("#next");
+    await page.waitFor(() => page.$(".card") && page.$(".card").dataset.id === "21");
+    page.select("#status-filter", "dead");
+    await page.waitFor(() => shown(page).length === 20 && shown(page).every((s) => s === "Dead"), 3000);
+    expect(page.text("#page-info")).toContain("сторінка 1 з");
+  });
+
   it("не злітає після кліку по картці", async (page) => {
     await page.waitReady();
     page.select("#status-filter", "dead");

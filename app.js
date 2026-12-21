@@ -34,7 +34,6 @@ function el(tag, props = {}, ...children) {
 function visibleCharacters() {
   let list = state.characters;
   if (state.onlyFavorites) list = list.filter((c) => state.favorites.includes(c.id));
-  if (state.statusFilter) list = list.filter((c) => c.status.toLowerCase() === state.statusFilter);
   return list;
 }
 
@@ -106,6 +105,7 @@ async function load() {
   try {
     const params = new URLSearchParams({ page: state.page });
     if (state.query) params.set("name", state.query);
+    if (state.statusFilter) params.set("status", state.statusFilter);
     const response = await fetch(API + "?" + params);
     if (requestId !== currentRequest) return;
     if (response.status === 404) { state.status = "empty"; render(); return; }
@@ -185,7 +185,8 @@ app.addEventListener("change", (e) => {
   if (e.target.id === "only-favorites") { state.onlyFavorites = e.target.checked; render(); }
   if (e.target.id === "status-filter") {
     state.statusFilter = e.target.value;
-    render();
+    state.page = 1;
+    load();
   }
 });
 
