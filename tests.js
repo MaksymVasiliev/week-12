@@ -82,6 +82,20 @@ describe("Пошук", () => {
   });
 });
 
+describe("Порядок відповідей", () => {
+  const one = (name) => ({ info: { next: null, prev: null, pages: 1 }, results: [{ id: 1, name, status: "Alive", species: "Human", image: "" }] });
+
+  it("повільна перша відповідь не перекриває швидку другу", async (page) => {
+    await page.waitReady();
+    page.mock(/name=rick/, { delay: 800, body: one("Rick") });
+    page.mock(/name=morty/, { delay: 50, body: one("Morty") });
+    page.type("#search", "rick"); page.submit("#search-form");
+    page.type("#search", "morty"); page.submit("#search-form");
+    await page.wait(1200);
+    expect(page.text(".card .name")).toBe("Morty");
+  });
+});
+
 describe("Пагінація", () => {
   it("«Назад» вимкнена на першій сторінці", async (page) => {
     await page.waitReady();
