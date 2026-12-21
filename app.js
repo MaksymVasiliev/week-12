@@ -128,7 +128,7 @@ async function loadRandom() {
   state.status = "loading";
   render();
   try {
-    const id = Math.random() * 826 + 1;
+    const id = Math.floor(Math.random() * 826) + 1;
     const response = await fetch(API + "/" + id);
     if (requestId !== currentRequest) return;
     if (!response.ok) throw new Error("HTTP " + response.status);

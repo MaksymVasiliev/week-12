@@ -96,6 +96,16 @@ describe("Порядок відповідей", () => {
   });
 });
 
+describe("Випадковий персонаж", () => {
+  it("показує рівно одну картку", async (page) => {
+    await page.waitReady();
+    page.click("#random");
+    await page.waitFor(() => page.$(".card") || page.$(".error"));
+    expect(page.$(".error")).not.toExist();
+    expect(page.$$(".card")).toHaveLength(1);
+  });
+});
+
 describe("Пагінація", () => {
   it("«Назад» вимкнена на першій сторінці", async (page) => {
     await page.waitReady();
