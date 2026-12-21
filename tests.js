@@ -68,6 +68,14 @@ describe("Пагінація", () => {
     expect(page.$("#next")).not.toBeDisabled();
   });
 
+  it("номер сторінки збігається з показаною", async (page) => {
+    await page.waitReady();
+    expect(page.text("#page-info")).toBe("сторінка 1 з 42");
+    page.click("#next");
+    await page.waitFor(() => page.$(".card").dataset.id === "21");
+    expect(page.text("#page-info")).toBe("сторінка 2 з 42");
+  });
+
   it("«Далі» одразу запитує другу сторінку, а не поточну", async (page) => {
     await page.waitReady();
     const before = page.requests.length;

@@ -84,7 +84,7 @@ function render() {
 
   searchForm.append(el("div", { className: "pager" },
     el("button", { id: "prev", type: "button", textContent: "← Назад", disabled: state.page <= 1 }),
-    el("span", { id: "page-info", textContent: "сторінка " + (state.page + 1) + (state.info.pages ? " з " + state.info.pages : "") }),
+    el("span", { id: "page-info", textContent: "сторінка " + state.page + (state.info.pages ? " з " + state.info.pages : "") }),
     el("button", { id: "next", type: "button", textContent: "Далі →", disabled: !state.info.next }),
   ));
 
