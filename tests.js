@@ -105,6 +105,13 @@ describe("Обрані", () => {
     expect(page.win.getComputedStyle(page.$(".card")).backgroundColor).not.toBe(plain);
   });
 
+  it("лічильник обраних оновлюється одразу", async (page) => {
+    await page.waitReady();
+    expect(page.text("#fav-count")).toBe("обраних: 0");
+    page.click(".card .fav");
+    expect(page.text("#fav-count")).toBe("обраних: 1");
+  });
+
   it("обрані переживають перезавантаження", async (page) => {
     await page.waitReady();
     page.click(page.$(".card .fav"));

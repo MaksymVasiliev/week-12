@@ -17,7 +17,6 @@ const state = {
   noteError: null,
 };
 
-const FAV_COUNT_TEXT = "обраних: " + state.favorites.length;
 let currentRequest = 0; // лічильник запитів: відповіді старіших запитів ігноруємо
 
 function save() {
@@ -57,7 +56,7 @@ function render() {
   );
   statusSelect.value = state.statusFilter;
   const randomBtn = el("button", { id: "random", type: "button", textContent: "🎲 Випадковий" });
-  const favCount = el("span", { id: "fav-count", textContent: FAV_COUNT_TEXT });
+  const favCount = el("span", { id: "fav-count", textContent: "обраних: " + state.favorites.length });
   app.append(el("div", { className: "toolbar" }, searchForm, onlyFav, statusSelect, randomBtn, favCount));
 
   if (state.status === "loading") { app.append(el("p", { className: "loading", textContent: "Завантаження…" })); return; }
