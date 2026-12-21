@@ -164,7 +164,7 @@ app.addEventListener("click", (e) => {
   if (!card) return;
   const id = Number(card.dataset.id);
   if (e.target.closest(".fav")) {
-    state.favorites = state.favorites.includes(id) ? state.favorites.filter((x) => x !== String(id)) : [...state.favorites, id];
+    state.favorites = state.favorites.includes(id) ? state.favorites.filter((x) => x !== id) : [...state.favorites, id];
     save();
   } else {
     state.selectedId = id;
