@@ -21,6 +21,15 @@ describe("Завантаження", () => {
     expect(card.querySelector(".name")).toExist();
     expect(card.querySelector("img").alt).toBe(page.text(card.querySelector(".name")));
   });
+
+  it("картинку в картці видно", async (page) => {
+    await page.waitReady();
+    const img = page.$(".card img");
+    // своя картинка 10×10, щоб тест не залежав від мережі
+    img.src = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/>";
+    await img.decode();
+    expect(img.getBoundingClientRect().height).toBeGreaterThan(0);
+  });
 });
 
 describe("Пошук", () => {
