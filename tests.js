@@ -82,6 +82,18 @@ describe("Пошук", () => {
   });
 });
 
+describe("Безпека", () => {
+  it("HTML в імені показується текстом і не виконується", async (page) => {
+    await page.waitReady();
+    const name = "<img src=x onerror=\"window.hacked=1\">Rick";
+    page.mock(/name=rick/, { body: { info: { next: null, prev: null, pages: 1 }, results: [{ id: 1, name, status: "Alive", species: "Human", image: "" }] } });
+    page.type("#search", "rick"); page.submit("#search-form");
+    await page.waitFor(() => page.$$(".card").length === 1);
+    expect(page.text(".card .name")).toBe(name);
+    expect(page.$(".card .name img")).not.toExist();
+  });
+});
+
 describe("Порядок відповідей", () => {
   const one = (name) => ({ info: { next: null, prev: null, pages: 1 }, results: [{ id: 1, name, status: "Alive", species: "Human", image: "" }] });
 
