@@ -156,6 +156,15 @@ describe("Нотатки", () => {
     expect(page.text(page.$$(".card")[1].querySelector(".note"))).toBe("привіт");
     expect(page.$$(".card")[0].querySelector(".note")).not.toExist();
   });
+
+  it("нотатка переживає перезавантаження", async (page) => {
+    await page.waitReady();
+    page.click(".card");
+    page.type("#note-form [name=note]", "привіт");
+    page.submit("#note-form");
+    await page.reload();
+    expect(page.text(".card .note")).toBe("привіт");
+  });
 });
 
 // Приклад тесту з моком замість мережі (розкоментуйте і допишіть):

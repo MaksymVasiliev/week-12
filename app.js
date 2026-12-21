@@ -21,7 +21,7 @@ let currentRequest = 0; // лічильник запитів: відповіді
 
 function save() {
   localStorage.setItem("favorites", JSON.stringify(state.favorites));
-  localStorage.setItem("note", JSON.stringify(state.notes));
+  localStorage.setItem("notes", JSON.stringify(state.notes));
 }
 
 function el(tag, props = {}, ...children) {
