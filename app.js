@@ -72,7 +72,7 @@ function render() {
     const li = el("li", { className: "card" + (isFav ? " favorite" : "") + (c.id === state.selectedId ? " selected" : "") });
     li.dataset.id = c.id;
     li.append(
-      el("img", { src: c.image, loading: "lazy" }),
+      el("img", { src: c.image, alt: c.name, loading: "lazy" }),
       el("div", { className: "name", innerHTML: c.name }),
       el("div", { className: "meta", textContent: c.status + " · " + c.species }),
       el("button", { className: "fav", type: "button", textContent: isFav ? "★ в обраних" : "☆ в обрані" }),
