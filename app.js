@@ -34,6 +34,7 @@ function el(tag, props = {}, ...children) {
 function visibleCharacters() {
   let list = state.characters;
   if (state.onlyFavorites) list = list.filter((c) => state.favorites.includes(c.id));
+  if (state.statusFilter) list = list.filter((c) => c.status.toLowerCase() === state.statusFilter);
   return list;
 }
 
@@ -184,10 +185,7 @@ app.addEventListener("change", (e) => {
   if (e.target.id === "only-favorites") { state.onlyFavorites = e.target.checked; render(); }
   if (e.target.id === "status-filter") {
     state.statusFilter = e.target.value;
-    app.querySelectorAll(".card").forEach((li) => {
-      const status = li.querySelector(".meta").textContent.split(" · ")[0].toLowerCase();
-      li.style.display = !state.statusFilter || status === state.statusFilter ? "" : "none";
-    });
+    render();
   }
 });
 

@@ -108,6 +108,18 @@ describe("Порядок відповідей", () => {
   });
 });
 
+describe("Фільтр за статусом", () => {
+  const shown = (page) => page.$$(".card").filter((c) => page.visible(c)).map((c) => page.text(c.querySelector(".meta")).split(" ")[0]);
+
+  it("не злітає після кліку по картці", async (page) => {
+    await page.waitReady();
+    page.select("#status-filter", "dead");
+    await page.waitFor(() => shown(page).length && shown(page).every((s) => s === "Dead"));
+    page.click(page.$$(".card").find((c) => page.visible(c)).querySelector(".fav"));
+    expect(shown(page).filter((s) => s !== "Dead")).toEqual([]);
+  });
+});
+
 describe("Випадковий персонаж", () => {
   it("показує рівно одну картку", async (page) => {
     await page.waitReady();
