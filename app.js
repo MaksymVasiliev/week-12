@@ -39,7 +39,6 @@ function visibleCharacters() {
 }
 
 function render() {
-  app.addEventListener("submit", (e) => onSubmit(e));
   app.replaceChildren();
 
   const searchForm = el("form", { id: "search-form" },
@@ -154,6 +153,8 @@ function onSubmit(e) {
     render();
   }
 }
+
+app.addEventListener("submit", onSubmit);
 
 app.addEventListener("click", (e) => {
   if (e.target.id === "next" && state.info.next) { state.page++; load(); return; }

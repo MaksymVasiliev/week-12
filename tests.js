@@ -49,6 +49,16 @@ describe("Пошук", () => {
     expect(page.text(".empty")).toBe("Нічого не знайдено");
     expect(page.$(".error")).not.toExist();
   });
+
+  it("один сабміт пошуку — один запит, навіть після перемальовувань", async (page) => {
+    await page.waitReady();
+    page.click(".card"); // вибір картки перемальовує екран
+    page.click(".card");
+    const before = page.requests.length;
+    page.submit("#search-form");
+    await page.wait(100);
+    expect(page.requests.length - before).toBe(1);
+  });
 });
 
 describe("Пагінація", () => {
