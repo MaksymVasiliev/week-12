@@ -202,14 +202,13 @@ describe("Нотатки", () => {
   });
 });
 
-// Приклад тесту з моком замість мережі (розкоментуйте і допишіть):
-// describe("Помилка мережі", () => {
-//   it("без мережі показує помилку, а не вічне завантаження", async (page) => {
-//     await page.waitReady();
-//     page.mock("/api/character", { error: true });      // будь-який наступний запит «падає»
-//     page.type("#search", "rick");
-//     page.submit("#search-form");
-//     await page.waitFor(".error");
-//     expect(page.$(".loading")).not.toExist();
-//   });
-// });
+describe("Помилка мережі", () => {
+  it("без мережі показує помилку, а не вічне завантаження", async (page) => {
+    await page.waitReady();
+    page.mock("/api/character", { error: true });      // будь-який наступний запит «падає»
+    page.type("#search", "rick");
+    page.submit("#search-form");
+    await page.waitFor(".error", 3000);
+    expect(page.$(".loading")).not.toExist();
+  });
+});
