@@ -32,6 +32,17 @@ describe("Завантаження", () => {
   });
 });
 
+describe("Індикатор завантаження", () => {
+  it("поки відповідь іде, видно «Завантаження…», а не старі картки", async (page) => {
+    await page.waitReady();
+    page.click("#next");
+    expect(page.text(".loading")).toBe("Завантаження…");
+    expect(page.$(".card")).not.toExist();
+    await page.waitFor(".card");
+    expect(page.$(".loading")).not.toExist();
+  });
+});
+
 describe("Пошук", () => {
   it("«rick» показує лише Ріків", async (page) => {
     await page.waitReady();
