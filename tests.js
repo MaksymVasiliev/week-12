@@ -67,6 +67,14 @@ describe("Пагінація", () => {
     expect(urls.length).toBeGreaterThan(0);
     expect(urls.filter((u) => !/[?&]page=2(&|$)/.test(u))).toEqual([]);
   });
+
+  it("«Далі» не відправляє форму пошуку: один клік — один запит", async (page) => {
+    await page.waitReady();
+    const before = page.requests.length;
+    page.click("#next");
+    await page.waitFor(() => page.$(".card").dataset.id === "21");
+    expect(page.requests.length - before).toBe(1);
+  });
 });
 
 describe("Обрані", () => {
