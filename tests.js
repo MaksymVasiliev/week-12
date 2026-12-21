@@ -207,6 +207,12 @@ describe("Обрані", () => {
 });
 
 describe("Лише обрані", () => {
+  it("клік по підпису «лише обрані» перемикає чекбокс", async (page) => {
+    await page.waitReady();
+    page.click("#app label");
+    expect(page.$("#only-favorites").checked).toBeTruthy();
+  });
+
   it("увімкнений фільтр показує обрану картку", async (page) => {
     await page.waitReady();
     page.click(".card .fav");

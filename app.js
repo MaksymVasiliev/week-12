@@ -44,7 +44,7 @@ function render() {
     el("input", { id: "search", name: "q", placeholder: "Ім'я персонажа", value: state.query }),
     el("button", { textContent: "Шукати" }),
   );
-  const onlyFav = el("label", { htmlFor: "only-favorite" },
+  const onlyFav = el("label", { htmlFor: "only-favorites" },
     el("input", { type: "checkbox", id: "only-favorites", checked: state.onlyFavorites }),
     " лише обрані",
   );
