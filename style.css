@@ -1,0 +1,21 @@
+body { font-family: system-ui, sans-serif; margin: 16px; color: #1f2430; }
+h1 { font-size: 24px; margin: 0 0 12px; }
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+#fav-count { color: #6b7280; font-size: 14px; }
+.cards { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; list-style: none; padding: 0; margin: 0; }
+.cards::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,0), rgba(255,255,255,.02)); }
+.card { border: 1px solid #e2e5ec; border-radius: 10px; padding: 8px; cursor: pointer; background: #fff; }
+.card img { width: 100%; height: auto; max-height: 0; overflow: hidden; border-radius: 8px; display: block; }
+.card.selected { outline: 2px solid #3b5bdb; }
+.card.favorite { background: #fff7e6; }
+.card .name { font-weight: 600; margin: 6px 0 2px; }
+.card .meta { color: #6b7280; font-size: 13px; }
+.card .fav { margin-top: 6px; font-size: 13px; }
+.card .note { font-size: 13px; background: #eef3ff; border-radius: 6px; padding: 4px 6px; margin-top: 6px; }
+.loading, .empty { color: #6b7280; font-style: italic; }
+.error { color: #c92a2a; font-weight: 600; }
+.pager { display: flex; gap: 8px; align-items: center; margin: 12px 0; }
+#note-form { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+button { font: inherit; padding: 5px 10px; border-radius: 7px; border: 1px solid #cfd3dc; background: #f6f7fa; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+input, select { font: inherit; padding: 6px 9px; border-radius: 7px; border: 1px solid #cfd3dc; }

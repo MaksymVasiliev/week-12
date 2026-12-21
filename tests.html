@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тести · Картотека</title>
+  <style>
+    body { font: 15px/1.45 system-ui, sans-serif; margin: 0; color: #1f2430; background: #f4f5f8; }
+    header { display: flex; align-items: center; gap: 14px; padding: 10px 18px; background: #fff; border-bottom: 1px solid #e2e5ec; }
+    h1 { font-size: 18px; margin: 0; }
+    main { display: grid; grid-template-columns: minmax(360px, 46%) 1fr; gap: 14px; padding: 14px 18px; }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    ol { list-style: none; padding: 0; margin: 0; background: #fff; border: 1px solid #e2e5ec; border-radius: 10px; }
+    li { padding: 8px 12px; border-top: 1px solid #e2e5ec; font-size: 14px; display: grid; grid-template-columns: 24px 1fr; gap: 8px; }
+    li:first-child { border-top: 0; }
+    li.ok { color: #1f7a2e; } li.fail { color: #b02020; } li.run { color: #6b7280; } li.skip { color: #9aa0ad; }
+    li .err { font: 12.5px ui-monospace, Menlo, monospace; color: #7a2a2a; white-space: pre-wrap; margin-top: 3px; }
+    .summary { font-weight: 700; }
+    button { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid #3b5bdb; background: #3b5bdb; color: #fff; cursor: pointer; }
+    button:disabled { opacity: .6; }
+    #screens { background: #fff; border: 1px solid #e2e5ec; border-radius: 10px; min-height: 480px; padding: 8px; }
+    #screens iframe { width: 100%; height: 470px; border: 0; }
+    .hint { color: #6b7280; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🧪 Тести «Картотеки»</h1>
+    <button id="run">▶ Запустити</button>
+    <span id="summary" class="summary"></span>
+    <span id="status" class="hint"></span>
+  </header>
+  <main>
+    <ol id="results"></ol>
+    <div>
+      <p class="hint" style="margin:0 0 6px">Екран поточного тесту — тут видно, що саме робить тест:</p>
+      <div id="screens"></div>
+    </div>
+  </main>
+  <script src="fixtures.js"></script>
+  <script src="test-lib.js"></script>
+  <script src="tests.js"></script>
+  <script>
+    (async () => {
+      const results = document.getElementById("results");
+      const summary = document.getElementById("summary");
+      const status = document.getElementById("status");
+      const btn = document.getElementById("run");
+      let build = null;
+      async function loadBuild() {
+        try {
+          const [html, js, css] = await Promise.all(["index.html", "app.js", "style.css"].map(async (f) => {
+            const r = await fetch(f, { cache: "no-store" });
+            if (!r.ok) throw new Error(`${f} → ${r.status}`);
+            return r.text();
+          }));
+          build = { html, js, css };
+          status.textContent = `Застосунок завантажено; тестів: ${window.__tl_registry.length}`;
+        } catch (e) {
+          status.textContent = "Не вдалося завантажити index.html / app.js / style.css: " + e.message + ". Відкрийте tests.html через GitHub Pages або локальний сервер (Live Server, npx serve), а не подвійним кліком.";
+          btn.disabled = true;
+        }
+      }
+      await loadBuild();
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        results.replaceChildren();
+        let ok = 0, fail = 0;
+        const items = new Map();
+        for (const t of window.__tl_registry) {
+          const li = document.createElement("li"); li.className = "run";
+          li.innerHTML = `<span>⏳</span><div>${t.name}</div>`;
+          results.append(li); items.set(t.name, li);
+        }
+        await runTests({
+          build, container: document.getElementById("screens"),
+          onTest: (r) => {
+            const li = items.get(r.name);
+            if (r.skipped) { li.className = "skip"; li.firstChild.textContent = "⏭"; return; }
+            li.className = r.ok ? "ok" : "fail";
+            li.firstChild.textContent = r.ok ? "✅" : "❌";
+            if (!r.ok) { const e = document.createElement("div"); e.className = "err"; e.textContent = r.error; li.lastChild.append(e); fail++; } else ok++;
+            summary.textContent = `✅ ${ok}  ❌ ${fail}`;
+          },
+        });
+        summary.textContent = `✅ ${ok}  ❌ ${fail}  (усього ${ok + fail})`;
+        btn.disabled = false;
+      });
+    })();
+  </script>
+</body>
+</html>

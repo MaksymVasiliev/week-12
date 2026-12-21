@@ -1,0 +1,91 @@
+// Тести «Картотеки». Запуск: відкрийте tests.html (через GitHub Pages або локальний сервер).
+// Кожен тест отримує свіжий екран із застосунком (page). Корисне:
+//   page.$(sel), page.$$(sel), page.text(sel), page.click(sel), page.realClick(sel),
+//   page.type(sel, value), page.check(sel, true/false), page.submit(sel),
+//   await page.waitFor(sel | fn, ms), await page.waitReady(), await page.reload(),
+//   page.mock(urlPattern, { status, body, delay, error }), page.requests, page.storage
+// Перевірки: expect(x).toBe / toEqual / toBeTruthy / toExist / toContain / toHaveLength /
+//   toHaveClass / toMatch / toBeDisabled / toBeVisible / toBeGreaterThan, і .not перед будь-якою.
+
+describe("Завантаження", () => {
+  it("на старті показує 20 карток", async (page) => {
+    await page.waitReady();
+    expect(page.$$(".card")).toHaveLength(20);
+  });
+
+  it("у кожної картки є картинка з alt, ім'я і data-id", async (page) => {
+    await page.waitReady();
+    const card = page.$(".card");
+    expect(card).toExist();
+    expect(card.dataset.id).toBeTruthy();
+    expect(card.querySelector(".name")).toExist();
+    expect(card.querySelector("img").alt).toBe(page.text(card.querySelector(".name")));
+  });
+});
+
+describe("Пошук", () => {
+  it("«rick» показує лише Ріків", async (page) => {
+    await page.waitReady();
+    page.type("#search", "rick");
+    page.submit("#search-form");
+    await page.waitFor(() => page.$$(".card").length && page.$$(".card .name").every((n) => /rick/i.test(n.textContent)));
+    expect(page.$$(".card").length).toBeGreaterThan(0);
+  });
+
+  it("неіснуюче ім'я → «Нічого не знайдено», без помилки", async (page) => {
+    await page.waitReady();
+    page.type("#search", "zzzz");
+    page.submit("#search-form");
+    await page.waitFor(".empty");
+    expect(page.text(".empty")).toBe("Нічого не знайдено");
+    expect(page.$(".error")).not.toExist();
+  });
+});
+
+describe("Пагінація", () => {
+  it("«Назад» вимкнена на першій сторінці", async (page) => {
+    await page.waitReady();
+    expect(page.$("#prev")).toBeDisabled();
+    expect(page.$("#next")).not.toBeDisabled();
+  });
+});
+
+describe("Обрані", () => {
+  it("★ додає і прибирає з обраних", async (page) => {
+    await page.waitReady();
+    const card = page.$(".card");
+    page.click(card.querySelector(".fav"));
+    expect(page.$(".card")).toHaveClass("favorite");
+    page.click(page.$(".card .fav"));
+    expect(page.$(".card")).not.toHaveClass("favorite");
+  });
+
+  it("обрані переживають перезавантаження", async (page) => {
+    await page.waitReady();
+    page.click(page.$(".card .fav"));
+    await page.reload();
+    expect(page.$(".card")).toHaveClass("favorite");
+  });
+});
+
+describe("Нотатки", () => {
+  it("порожня нотатка → «Введіть нотатку»", async (page) => {
+    await page.waitReady();
+    page.click(page.$(".card"));
+    page.type("#note-form [name=note]", "");
+    page.submit("#note-form");
+    expect(page.text(".error")).toBe("Введіть нотатку");
+  });
+});
+
+// Приклад тесту з моком замість мережі (розкоментуйте і допишіть):
+// describe("Помилка мережі", () => {
+//   it("без мережі показує помилку, а не вічне завантаження", async (page) => {
+//     await page.waitReady();
+//     page.mock("/api/character", { error: true });      // будь-який наступний запит «падає»
+//     page.type("#search", "rick");
+//     page.submit("#search-form");
+//     await page.waitFor(".error");
+//     expect(page.$(".loading")).not.toExist();
+//   });
+// });
