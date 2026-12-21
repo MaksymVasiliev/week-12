@@ -103,7 +103,7 @@ async function load() {
   const requestId = ++currentRequest;
   try {
     const params = new URLSearchParams({ page: state.page });
-    if (state.query) params.set("nmae", state.query);
+    if (state.query) params.set("name", state.query);
     const response = await fetch(API + "?" + params);
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
