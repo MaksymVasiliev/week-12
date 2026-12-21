@@ -139,6 +139,16 @@ describe("Лише обрані", () => {
   });
 });
 
+describe("Вибір картки", () => {
+  it("клік по імені чи картинці обирає картку", async (page) => {
+    await page.waitReady();
+    page.click(".card .name");
+    expect(page.$(".card")).toHaveClass("selected");
+    page.click(page.$$(".card img")[1]);
+    expect(page.$$(".card")[1]).toHaveClass("selected");
+  });
+});
+
 describe("Нотатки", () => {
   it("порожня нотатка → «Введіть нотатку»", async (page) => {
     await page.waitReady();

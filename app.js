@@ -160,7 +160,7 @@ app.addEventListener("click", (e) => {
   if (e.target.id === "next" && state.info.next) { state.page++; load(); return; }
   if (e.target.id === "prev" && state.info.prev) { state.page--; load(); return; }
   if (e.target.id === "random") { loadRandom(); return; }
-  const card = e.target.closest(".fav") ? e.target.closest(".card") : e.target.classList.contains("card") ? e.target : null;
+  const card = e.target.closest(".card");
   if (!card) return;
   const id = Number(card.dataset.id);
   if (e.target.closest(".fav")) {
