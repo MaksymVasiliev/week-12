@@ -142,6 +142,7 @@ function onSubmit(e) {
   e.preventDefault();
   if (e.target.id === "search-form") {
     state.query = new FormData(e.target).get("q");
+    state.page = 1;
     load();
   }
   if (e.target.id === "note-form") {

@@ -50,6 +50,16 @@ describe("Пошук", () => {
     expect(page.$(".error")).not.toExist();
   });
 
+  it("новий пошук починається з першої сторінки", async (page) => {
+    await page.waitReady();
+    page.click("#next");
+    await page.waitFor(() => page.$(".card").dataset.id === "21");
+    page.type("#search", "summer"); // результатів на одну сторінку
+    page.submit("#search-form");
+    await page.waitFor(() => /summer/i.test(page.text(".card .name")) || page.$(".empty"));
+    expect(page.text("#page-info")).toContain("сторінка 1");
+  });
+
   it("один сабміт пошуку — один запит, навіть після перемальовувань", async (page) => {
     await page.waitReady();
     page.click(".card"); // вибір картки перемальовує екран
