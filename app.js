@@ -156,7 +156,7 @@ function onSubmit(e) {
 }
 
 app.addEventListener("click", (e) => {
-  if (e.target.id === "next" && state.info.next) { load(); state.page++; return; }
+  if (e.target.id === "next" && state.info.next) { state.page++; load(); return; }
   if (e.target.id === "prev" && state.info.prev) { state.page--; load(); return; }
   if (e.target.id === "random") { loadRandom(); return; }
   const card = e.target.closest(".fav") ? e.target.closest(".card") : e.target.classList.contains("card") ? e.target : null;

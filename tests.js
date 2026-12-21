@@ -57,6 +57,16 @@ describe("Пагінація", () => {
     expect(page.$("#prev")).toBeDisabled();
     expect(page.$("#next")).not.toBeDisabled();
   });
+
+  it("«Далі» одразу запитує другу сторінку, а не поточну", async (page) => {
+    await page.waitReady();
+    const before = page.requests.length;
+    page.click("#next");
+    await page.waitFor(() => page.$(".card").dataset.id === "21");
+    const urls = page.requests.slice(before).map((r) => r.url);
+    expect(urls.length).toBeGreaterThan(0);
+    expect(urls.filter((u) => !/[?&]page=2(&|$)/.test(u))).toEqual([]);
+  });
 });
 
 describe("Обрані", () => {
